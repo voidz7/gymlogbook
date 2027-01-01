@@ -3,7 +3,8 @@ const { defaultBrowserType: _, ...iphone } = devices['iPhone 15'];
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 60_000,
-  workers: 4,
+  fullyParallel: true,
+  workers: 6,
   reporter: 'list',
   // The installed app fills the whole screen, so test at the full screen size.
   use: { ...iphone, browserName: 'webkit', viewport: { width: 393, height: 852 }, baseURL: 'http://localhost:4173/gymlogbook/', locale: 'en-GB', trace: 'retain-on-failure' },

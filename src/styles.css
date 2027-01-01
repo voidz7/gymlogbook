@@ -169,7 +169,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; font-weight: 600; }
-.toast { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(76px + var(--bottom)); z-index: 5; padding: 14px 16px; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 650; text-align: center; }
+.toast { pointer-events: none; position: absolute; left: var(--pad); right: var(--pad); bottom: calc(76px + var(--bottom)); z-index: 5; padding: 14px 16px; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 650; text-align: center; }
 
 /* Summary and history */
 .stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0 24px; }
