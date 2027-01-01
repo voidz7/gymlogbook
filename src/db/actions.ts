@@ -93,12 +93,6 @@ export const addExerciseToday = (sessionId: string, ex: Exercise) => updateSessi
   s.currentIndex = at;
 });
 
-/** The setup note is permanent, so it updates the exercise as well as today's copy. */
-export const saveSetupNote = async (sessionId: string, exerciseId: string, note: string) => {
-  await db.exercises.update(exerciseId, { setupNote: note });
-  await updateSession(sessionId, (s) => { for (const e of s.exercises) if (e.exerciseId === exerciseId) e.setupNote = note; });
-};
-
 export const setRoutineDefault = (routineId: string, exerciseId: string, sets: number) =>
   db.transaction('rw', db.routines, async () => {
     const r = await db.routines.get(routineId);
