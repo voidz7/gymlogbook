@@ -58,7 +58,7 @@ const Main = () => {
   if (!settings || !ready) return null;
   if (!isSample && !isStandalone() && isPhone() && !settings.browserAcknowledged) return <InstallGate />;
   if (!settings.setupComplete) return <Onboarding />;
-  const focused = route[0] === 'workout' || route[0] === 'summary';
+  const focused = route[0] === 'workout' || route[0] === 'summary' || route[2] === 'edit';
   return <>
     {isSample && <div className="sample-bar">Sample data (development only)</div>}
     {screenFor(route)}

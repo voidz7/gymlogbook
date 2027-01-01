@@ -9,7 +9,7 @@ const RIRS = [0, 1, 2, 3, 4];
 const EffortLine = ({ name, side, effort, onChange }: { name: string; side?: 'L' | 'R'; effort: Effort; onChange: (e: Partial<Effort>) => void }) => (
   <div className="effort">
     {side && <span className="side" aria-hidden="true">{side}</span>}
-    <NumberInput label={`${name} reps`} value={effort.reps} onChange={(reps) => onChange({ reps })} unit="reps" />
+    <NumberInput label={`${name} reps`} value={effort.reps} onChange={(reps) => onChange({ reps })} />
     <div className="rir" role="group" aria-label={`${name} reps in reserve`}>
       {RIRS.map((r) => (
         <button key={r} type="button" aria-label={`${name} RIR ${formatRir(r)}`} aria-pressed={effort.rir === r} onClick={() => onChange({ rir: effort.rir === r ? null : r })}>{formatRir(r)}</button>
@@ -39,7 +39,7 @@ export const SetRow = ({ set, number, loadType, last, onChange, onRemove }: Prop
         {last && (
           <button type="button" className="last" disabled={!canCopy} aria-label={`Last time ${formatWeight(last.set.weight, last.loadType)}, ${formatReps(last.set)} reps, ${formatSetRir(last.set)}.${canCopy ? ' Copy weight' : ''}`} onClick={() => onChange((s) => { s.weight = last.set.weight; })}>
             <strong>{formatWeight(last.set.weight, last.loadType)}</strong>
-            <span>{isUnilateralSet(last.set) ? `${formatReps(last.set)}` : `× ${formatReps(last.set)}`}</span>
+            <span className="last-reps">{isUnilateralSet(last.set) ? `${formatReps(last.set)}` : `× ${formatReps(last.set)}`}</span>
             <span>{lastRir(last.set)}</span>
           </button>
         )}

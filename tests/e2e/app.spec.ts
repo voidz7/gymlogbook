@@ -308,3 +308,44 @@ test('makes no requests to any other site', async ({ page }) => {
   for (const p of ['progress', 'history', 'settings']) await page.goto(`./#/${p}`);
   expect(outside).toEqual([]);
 });
+
+test('with the keyboard open, the field and the main button stay visible', async ({ page }) => {
+  // Stands in for the iPhone keyboard: the page keeps its size while the visible part shrinks.
+  await page.addInitScript(() => {
+    const vv = Object.assign(new EventTarget(), { height: innerHeight, width: innerWidth, offsetTop: 0, offsetLeft: 0, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: vv });
+    (window as any).keyboard = (h: number) => { vv.height = innerHeight - h; vv.dispatchEvent(new Event('resize')); };
+  });
+  await setUp(page);
+  await startRoutine(page, 'Upper');
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Next' }).click();
+  const last = page.getByLabel('Set 2 reps', { exact: true });
+  await last.focus();
+  await page.evaluate(() => (window as any).keyboard(336));
+  const visible = 852 - 336;
+  await expect.poll(async () => { const b = (await last.boundingBox())!; return b.y > 56 && b.y + b.height < visible; }).toBe(true);
+  const next = (await page.getByRole('button', { name: 'Next' }).boundingBox())!;
+  expect(next.y + next.height).toBeLessThanOrEqual(visible);
+  await page.evaluate(() => { (document.activeElement as HTMLElement).blur(); (window as any).keyboard(0); });
+  await expect.poll(async () => { const b = (await page.getByRole('button', { name: 'Next' }).boundingBox())!; return b.y > 700; }).toBe(true);
+});
+
+test('a dismissed backup reminder stays away', async ({ page }) => {
+  await setUp(page);
+  await startRoutine(page, 'Lower');
+  await page.getByLabel('Set 1 weight').fill('60');
+  await page.getByLabel('Set 1 reps', { exact: true }).fill('6');
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  const reminder = page.getByText('the only copy of your workouts');
+  await expect(reminder).toHaveCount(0);
+  await page.clock.setFixedTime(Date.now() + 8 * 86_400_000);
+  await page.reload();
+  await expect(reminder).toBeVisible();
+  await page.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(reminder).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(reminder).toHaveCount(0);
+});

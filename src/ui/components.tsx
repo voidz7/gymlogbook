@@ -78,9 +78,9 @@ export const NumberInput = ({ value, onChange, label, decimal = false, unit, id,
 
 export const Sheet = ({ title, onClose, children, full = false }: { title: string; onClose: () => void; children: ReactNode; full?: boolean }) => {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
+  useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); d.focus(); return () => d.close(); }, []);
   return (
-    <dialog ref={ref} className={full ? 'sheet full' : 'sheet'} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
+    <dialog ref={ref} tabIndex={-1} className={full ? 'sheet full' : 'sheet'} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
       <div className="sheet-inner">
         <div className="sheet-head"><h2>{title}</h2><IconButton icon="close" label="Close" onClick={onClose} /></div>
         <div className="sheet-body">{children}</div>

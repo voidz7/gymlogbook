@@ -30,7 +30,7 @@ export const HowCalculated = () => (
 
 const weekly = (r: Ranked, muscle: boolean) => muscle
   ? `${num(r.weeklySets.direct, 1)} direct, ${num(r.weeklySets.weighted, 1)} weighted sets a week`
-  : `${num(r.weeklySets.direct, 1)} sets a week`;
+  : `${num(r.weeklySets.direct, 1)} ${num(r.weeklySets.direct, 1) === '1' ? 'set' : 'sets'} a week`;
 
 const Ranking = ({ list, muscle }: { list: Ranked[]; muscle: boolean }) => {
   const rated = list.filter((r) => r.trend.ok), waiting = list.filter((r) => !r.trend.ok);

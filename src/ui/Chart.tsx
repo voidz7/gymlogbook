@@ -28,7 +28,22 @@ interface Props {
 const MUTED = '#a9ada0', GRID = '#22241f', BG = '#0b0c0a', TEXT = '#f5f6f0';
 const DAY = 86_400;
 const FONT = '13px -apple-system, system-ui, sans-serif';
-const tick = (d: Date, incr: number) => incr >= 27 * DAY
+/** Month starts for long ranges, evenly spaced days for short ones. */
+const dateSplits = (lo: number, hi: number): number[] => {
+  const days = (hi - lo) / DAY, out: number[] = [];
+  if (days > 75) {
+    const step = [1, 2, 3, 6, 12, 24].find((s) => days / 30.4 / s <= 6) ?? 60;
+    const d = new Date(lo * 1000);
+    for (let m = new Date(d.getFullYear(), d.getMonth(), 1, 12); m.getTime() / 1000 <= hi; m = new Date(m.getFullYear(), m.getMonth() + 1, 1, 12)) {
+      if (m.getTime() / 1000 >= lo && (m.getFullYear() * 12 + m.getMonth()) % step === 0) out.push(m.getTime() / 1000);
+    }
+  } else {
+    const step = [1, 2, 3, 7, 14].find((s) => days / s <= 5) ?? 21;
+    for (let t = lo; t <= hi; t += step * DAY) out.push(t);
+  }
+  return out;
+};
+const tick = (d: Date, months: boolean) => months
   ? d.toLocaleDateString('en-GB', d.getMonth() === 0 ? { month: 'short', year: '2-digit' } : { month: 'short' })
   : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
@@ -50,6 +65,7 @@ export const Chart = ({ label, x, series, height = 190, range, selected, onSelec
     const drawMarks = (u: uPlot) => {
       const c = u.ctx, r = devicePixelRatio;
       c.save();
+      c.setLineDash([]);
       if (sel.current !== null && x[sel.current] !== undefined) {
         const px = u.valToPos(x[sel.current]!, 'x', true);
         c.strokeStyle = MUTED; c.lineWidth = r; c.beginPath(); c.moveTo(px, u.bbox.top); c.lineTo(px, u.bbox.top + u.bbox.height); c.stroke();
@@ -70,7 +86,7 @@ export const Chart = ({ label, x, series, height = 190, range, selected, onSelec
       cursor: { show: true, x: false, y: false, points: { show: false }, drag: { x: false, y: false } },
       scales: { x: { time: true, range: [lo - pad, hi + pad] }, y: { range: zero ? [0, Math.max(Math.ceil(max * 1.15), 1)] : [min - room, max + room] } },
       axes: [
-        { stroke: MUTED, font: FONT, grid: { show: false }, ticks: { show: false }, space: 62, size: hideDates ? 6 : 28, values: (_u, v, _a, _s, incr) => v.map((t) => (hideDates ? '' : tick(new Date(t * 1000), incr))), incrs: [DAY, 2 * DAY, 7 * DAY, 14 * DAY, 28 * DAY, 56 * DAY, 91 * DAY, 182 * DAY, 365 * DAY] },
+        { stroke: MUTED, font: FONT, grid: { show: false }, ticks: { show: false }, size: hideDates ? 6 : 28, splits: () => dateSplits(lo - (hi === lo ? 0 : pad / 2), hi + pad / 2), values: (_u, v) => v.map((t) => (hideDates ? '' : tick(new Date(t * 1000), hi - lo + pad > 75 * DAY))) },
         { stroke: MUTED, font: FONT, grid: { stroke: GRID, width: 1 }, ticks: { show: false }, size: 46, space: 36, ...(zero && { incrs: [1, 2, 5, 10, 20, 50, 100] }), values: (_u, v) => v.map((n) => String(Number(n.toFixed(2)))) },
       ],
       series: [{}, ...series.map((s): uPlot.Series => ({
